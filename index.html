@@ -1,0 +1,331 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>RetailFlow AI</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+</head>
+
+<body>
+
+    <header>
+
+        <div>
+            <h1>
+                RetailFlow <span>AI</span>
+            </h1>
+
+            <p>
+                From customer inquiry to verified order.
+            </p>
+        </div>
+
+        <span class="demo-label">
+            MVP DEMO
+        </span>
+
+    </header>
+
+
+    <main>
+
+        <!-- CUSTOMER INQUIRY SECTION -->
+
+        <section class="panel">
+
+            <h2>Customer Inquiry</h2>
+
+            <p class="muted">
+                Paste a customer message below.
+            </p>
+
+            <textarea
+                id="message"
+                placeholder="Example: Namaste, I need 2 black cotton kurtis in medium size. Can you deliver to Biratnagar?"
+            ></textarea>
+
+            <button
+                id="extractBtn"
+                onclick="extractDetails()"
+            >
+                Extract Order Details
+            </button>
+
+            <p id="mode" class="muted"></p>
+
+
+            <!-- EXTRACTED DETAILS -->
+
+            <div id="result" class="hidden">
+
+                <h2>Order Details</h2>
+
+                <label>Product</label>
+
+                <input
+                    id="product"
+                    type="text"
+                >
+
+
+                <div class="two-columns">
+
+                    <div>
+
+                        <label>Colour</label>
+
+                        <input
+                            id="colour"
+                            type="text"
+                        >
+
+                    </div>
+
+                    <div>
+
+                        <label>Size</label>
+
+                        <input
+                            id="size"
+                            type="text"
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <div class="two-columns">
+
+                    <div>
+
+                        <label>Quantity</label>
+
+                        <input
+                            id="quantity"
+                            type="number"
+                            min="1"
+                        >
+
+                    </div>
+
+                    <div>
+
+                        <label>Delivery Location</label>
+
+                        <input
+                            id="location"
+                            type="text"
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <label>
+                    Suggested Customer Reply
+                </label>
+
+                <textarea id="reply"></textarea>
+
+
+                <button
+                    class="save-btn"
+                    onclick="saveOrder()"
+                >
+                    Verify and Save Order
+                </button>
+
+                <p id="feedback"></p>
+
+            </div>
+
+        </section>
+
+
+        <!-- ORDER DASHBOARD -->
+
+        <section class="panel">
+
+            <h2>Order Dashboard</h2>
+
+
+            <div class="stats">
+
+                <div>
+
+                    <strong>
+                        {{ orders|length }}
+                    </strong>
+
+                    <span>
+                        Total Orders
+                    </span>
+
+                </div>
+
+
+                <div>
+
+                    <strong>
+                        {{ orders|selectattr('status', 'equalto', 'Pending')|list|length }}
+                    </strong>
+
+                    <span>
+                        Pending
+                    </span>
+
+                </div>
+
+
+                <div>
+
+                    <strong>
+                        {{ orders|selectattr('status', 'equalto', 'Confirmed')|list|length }}
+                    </strong>
+
+                    <span>
+                        Confirmed
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <div class="table-wrap">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            <th>ID</th>
+
+                            <th>Product</th>
+
+                            <th>Qty</th>
+
+                            <th>Location</th>
+
+                            <th>Status</th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for order in orders %}
+
+                        <tr>
+
+                            <td>
+                                #{{ order.id }}
+                            </td>
+
+                            <td>
+                                {{ order.product }}
+                            </td>
+
+                            <td>
+                                {{ order.quantity }}
+                            </td>
+
+                            <td>
+                                {{ order.location }}
+                            </td>
+
+                            <td>
+
+                                <select
+                                    onchange="updateStatus({{ order.id }}, this.value)"
+                                >
+
+                                    <option
+                                        value="Pending"
+                                        {% if order.status == 'Pending' %}selected{% endif %}
+                                    >
+                                        Pending
+                                    </option>
+
+                                    <option
+                                        value="Confirmed"
+                                        {% if order.status == 'Confirmed' %}selected{% endif %}
+                                    >
+                                        Confirmed
+                                    </option>
+
+                                    <option
+                                        value="Delivered"
+                                        {% if order.status == 'Delivered' %}selected{% endif %}
+                                    >
+                                        Delivered
+                                    </option>
+
+                                </select>
+
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+
+                            <td colspan="5">
+                                No orders yet. Create your first order.
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            <button
+                class="secondary-btn"
+                onclick="location.reload()"
+            >
+                Refresh Dashboard
+            </button>
+
+        </section>
+
+    </main>
+
+
+    <footer>
+
+        RetailFlow AI · Human-verified order management
+
+    </footer>
+
+
+    <script
+        src="{{ url_for('static', filename='script.js') }}"
+    ></script>
+
+</body>
+
+</html>
